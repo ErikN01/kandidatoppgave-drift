@@ -15,7 +15,7 @@ try {
 // Split the log into separate lines
 const lines = logContent.split(/\r?\n/).filter(Boolean);
 
-//  basic information
+// Display basic information
 console.log("===== LOG ANALYSIS =====");
 console.log("Total lines:", lines.length);
 
@@ -25,7 +25,7 @@ const logPattern = /^(\S+) \S+ \S+ \[([^\]]+)\] "([A-Z]+) (\S+) HTTP\/[\d.]+" (\
 const validLines = lines.filter(line => logPattern.test(line));
 const unreadableLines = lines.length - validLines.length;
 
-//  Results
+// Display results
 console.log("Readable lines:", validLines.length);
 console.log("Unreadable lines:", unreadableLines);
 
@@ -36,16 +36,26 @@ const requests = validLines.map(line => {
     return {
         timestamp: match[2],
         status: Number(match[5]),
-        endpoint: match[4]
+        endpoint: match[4],
+        responseTime: Number(match[8])
     };
 });
 
 // Count total requests
 console.log("Total requests:", requests.length);
+// Calculate average response time
+const totalResponseTime = requests.reduce(
+    (sum, request) => sum + request.responseTime,
+    0
+);
 
-// count HTTP errors
+const averageResponseTime = totalResponseTime / requests.length;
+
+console.log("Average response time:", averageResponseTime.toFixed(3), "seconds");
+
+// Count HTTP errors
 const clientErrors = requests.filter(req => req.status >= 400 && req.status < 500).length;
-const serverErrors = requests.filter(req => req.status >= 500).length;
+const serverErrors = requests.filter(req => req.status >= 500 && req.status < 600).length;
 
 console.log("Total errors:", clientErrors + serverErrors);
 console.log("Client errors (4xx):", clientErrors);
@@ -109,7 +119,7 @@ requests.forEach(request => {
     endpointCounts[endpoint] = (endpointCounts[endpoint] || 0) + 1;
 });
 
-// 10 most requested endpoints
+
 const topEndpoints = Object.entries(endpointCounts)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10);
