@@ -10,7 +10,7 @@ The script reads an access log and generates a report containing:
 - Number of unreadable log lines
 - Total 4xx and 5xx errors
 - Error statistics per hour
-- Notable periods with unusually high error counts
+- Notable periods with high error counts
 - Top 10 most requested endpoints
 
 Numeric IDs in endpoint URLs are grouped together to make the results easier to read.
@@ -18,19 +18,13 @@ Numeric IDs in endpoint URLs are grouped together to make the results easier to 
 ## Requirements
 
 - Node.js
+- Docker (optional)
 
 ## How to Run
 
-Clone the repository:
-
-```bash
-git clone https://github.com/ErikN01/kandidatoppgave-drift.git
-cd kandidatoppgave-drift
-```
-
 Place the log files inside a folder named `logs`.
 
-Run the analysis:
+Run the analysis using Node.js:
 
 ```bash
 node analyze.js
@@ -40,6 +34,20 @@ You can also specify a different log file:
 
 ```bash
 node analyze.js logs/access.log
+```
+
+## Run with Docker
+
+Build the Docker image:
+
+```bash
+docker build -t loggrapport .
+```
+
+Run the analysis:
+
+```bash
+docker run --rm -v "$(pwd)/logs:/logs" loggrapport /logs/access.log
 ```
 
 ## Project Structure
@@ -61,11 +69,11 @@ kandidatoppgave-drift/
 - The script expects the access log to follow a specific format.
 - Lines that do not match the expected format are counted as unreadable.
 - The notable period threshold is set to 20 errors per hour.
-- The analysis focuses on access logs. Application logs are reviewed separately to investigate incidents.
+- Application logs are reviewed separately to investigate incidents.
 
 ## Tools Used
 
 - JavaScript
 - Node.js
-- Git and GitHub
 - Docker
+- Git and GitHub
