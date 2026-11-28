@@ -10,6 +10,7 @@ The script reads an access log and generates a report containing:
 - Number of unreadable log lines
 - Total 4xx and 5xx errors
 - Error statistics per hour
+- Average response time
 - Notable periods with high error counts
 - Top 10 most requested endpoints
 
@@ -44,10 +45,16 @@ Build the Docker image:
 docker build -t loggrapport .
 ```
 
-Run the analysis:
+Run the analysis on Linux/macOS:
 
 ```bash
 docker run --rm -v "$(pwd)/logs:/logs" loggrapport /logs/access.log
+```
+
+Run the analysis on Windows PowerShell:
+
+```powershell
+docker run --rm -v "${PWD}/logs:/logs" loggrapport /logs/access.log
 ```
 
 ## Project Structure
